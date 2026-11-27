@@ -1,0 +1,49 @@
+# Live eval against the Claude API. Manual only: it costs money.
+# Requires an ANTHROPIC_API_KEY repository secret.
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      effort:
+        description: Effort level
+        default: high
+        type: choice
+        options: [low, medium, high, xhigh, max]
+      repeat:
+        description: Runs per scenario
+        default: '1'
+      budget_usd:
+        description: Hard spending cap for the whole run (USD)
+        default: '5'
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Run eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: >
+          npx tsx evals/run.ts
+          --effort "${{ inputs.effort }}"
+          --repeat "${{ inputs.repeat }}"
+          --budget-usd "${{ inputs.budget_usd }}"
+          | tee summary.json
+      - name: Summary
+        run: |
+          echo '### Eval results' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eval-results
+          path: evals/results/

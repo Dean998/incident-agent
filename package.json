@@ -1,0 +1,40 @@
+{
+  "name": "incident-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An AI on-call investigator: a Claude agent that diagnoses production alerts through an MCP observability server, with an eval suite of seeded incidents.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "investigate": "tsx src/cli.ts investigate",
+    "scenarios": "tsx src/cli.ts scenarios",
+    "mcp": "tsx src/cli.ts mcp",
+    "eval": "tsx evals/run.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}
